@@ -38,41 +38,7 @@ posicoes: {
     8: { yaw: 151, pitch: -10 },
     9: { yaw: -123, pitch: -14 }
   },
-hotspots: {
-    1: [
-      { destino: 2, yaw: -69, pitch: 1 }
-    ],
-    2: [
-      { destino: 1, yaw: 109, pitch: -1 },
-      { destino: 3, yaw: -111, pitch: -4 },
-      { destino: 4, yaw: -94, pitch: -3 },
-      { destino: 7, yaw: 63, pitch: -5 },
-      { destino: 8, yaw: 174, pitch: 14 }
-    ],
-    3: [
-      { destino: 2, yaw: 178, pitch: -3 }
-    ],
-    4: [
-      { destino: 2, yaw: 48, pitch: -1 },
-      { destino: 5, yaw: 122, pitch: -3 },
-      { destino: 6, yaw: -46, pitch: -1 }
-    ],
-    5: [
-      { destino: 4, yaw: -59, pitch: -5 }
-    ],
-    6: [
-      { destino: 4, yaw: -157, pitch: -2 }
-    ],
-    7: [
-      { destino: 2, yaw: 93, pitch: 3 }
-    ],
-    8: [
-      { destino: 9, yaw: 0, pitch: -6 }
-    ],
-    9: [
-      { destino: 2, yaw: 146, pitch: -5 }
-    ]
-  }
+hotspots: {}
 };
 
 
