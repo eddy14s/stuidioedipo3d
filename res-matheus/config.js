@@ -2,7 +2,7 @@ const CONFIG = {
   pasta: "imagens_360/",
   extensao: "png",
   extensoes: {},
-  totalImagens: 6,
+  totalImagens: 9,
   senha: "Praia460",
   capa: "imagens_360/1.jpg",
   // Preenchido automaticamente pelo publicar.py -- guarda o nome do arquivo
@@ -15,7 +15,10 @@ const CONFIG = {
     3: "3.png",
     4: "4.png",
     5: "5.png",
-    6: "6.png"
+    6: "6.png",
+    7: "7.png",
+    8: "8.png",
+    9: "9.png"
   },
   titulos: {
     1: "Banho Piscina",
@@ -26,17 +29,14 @@ const CONFIG = {
   },
   // Ordem visual da galeria. Os números são IDs fixos das cenas/imagens;
   // reorganizar esta lista não altera arquivos, posições nem hotspots.
-  ordemGaleria: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  ordemGaleria: [1, 2, 3, 4, 5, 6, 7, 8, 9],
 posicoes: {
     1: { yaw: -64, pitch: 0 },
     2: { yaw: -84, pitch: -8 },
     3: { yaw: -123, pitch: -20 },
     4: { yaw: 89, pitch: -3 },
     5: { yaw: -11, pitch: -2 },
-    6: { yaw: -20, pitch: -13 },
-    7: { yaw: -31, pitch: -13 },
-    8: { yaw: 151, pitch: -10 },
-    9: { yaw: -123, pitch: -14 }
+    6: { yaw: -20, pitch: -13 }
   },
 hotspots: {}
 };
