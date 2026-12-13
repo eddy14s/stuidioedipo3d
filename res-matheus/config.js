@@ -2,7 +2,7 @@ const CONFIG = {
   pasta: "imagens_360/",
   extensao: "png",
   extensoes: {},
-  totalImagens: 9,
+  totalImagens: 11,
   senha: "Praia460",
   capa: "imagens_360/1.jpg",
   // Preenchido automaticamente pelo publicar.py -- guarda o nome do arquivo
@@ -11,32 +11,34 @@ const CONFIG = {
   // titulos/posicoes/hotspots ja editados. Nao precisa mexer aqui na mao.
   arquivosOriginais: {
     1: "1.png",
-    2: "2.png",
-    3: "3.png",
-    4: "4.png",
-    5: "5.png",
-    6: "6.png",
-    7: "7.png",
-    8: "8.png",
-    9: "9.png"
+    2: "10.png",
+    3: "11.png",
+    4: "2.png",
+    5: "3.png",
+    6: "4.png",
+    7: "5.png",
+    8: "6.png",
+    9: "7.png",
+    10: "8.png",
+    11: "9.png"
   },
   titulos: {
     1: "Banho Piscina",
-    2: "Lavabo",
-    3: "Banho Suíte01",
-    4: "Banho Hospedes",
-    5: "Banho 03"
+    4: "Lavabo",
+    5: "Banho Suíte01",
+    6: "Banho Hospedes",
+    7: "Banho 03"
   },
   // Ordem visual da galeria. Os números são IDs fixos das cenas/imagens;
   // reorganizar esta lista não altera arquivos, posições nem hotspots.
-  ordemGaleria: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  ordemGaleria: [1, 4, 5, 6, 7, 8, 9, 10, 11, 2, 3],
 posicoes: {
     1: { yaw: -64, pitch: 0 },
-    2: { yaw: -84, pitch: -8 },
-    3: { yaw: -123, pitch: -20 },
-    4: { yaw: 89, pitch: -3 },
-    5: { yaw: -11, pitch: -2 },
-    6: { yaw: -20, pitch: -13 }
+    4: { yaw: -84, pitch: -8 },
+    5: { yaw: -123, pitch: -20 },
+    6: { yaw: 89, pitch: -3 },
+    7: { yaw: -11, pitch: -2 },
+    8: { yaw: -20, pitch: -13 }
   },
 hotspots: {}
 };
