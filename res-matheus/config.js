@@ -28,11 +28,11 @@ const CONFIG = {
     16: "9.png"
   },
   titulos: {
-    1: "Banho Piscina",
-    9: "Lavabo",
-    10: "Banho Suíte01",
-    11: "Banho Hospedes",
-    12: "Banho 03"
+    3: "Banho Hospedes",
+    4: "Banho 03",
+    6: "Lavabo",
+    7: "Banho Piscina",
+    8: "Banho Suíte01"
   },
   // Ordem visual da galeria. Os números são IDs fixos das cenas/imagens;
   // reorganizar esta lista não altera arquivos, posições nem hotspots.
