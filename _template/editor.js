@@ -17,6 +17,7 @@ let _ponteiroArrasteHotspot = null;
 let _ultimaCoordenadaArraste = null;
 let ordemGaleriaEditor = [];
 let _origemArrasteGaleria = null;
+let _dadosHotspotPendente = null;
 
 function editorAtivo() {
   return new URLSearchParams(window.location.search).get("editor") === "1";
@@ -129,6 +130,15 @@ function _contarTotalHotspots() {
   return imagens360.reduce((total, _, indice) => total + _hotspotsDaCena(indice + 1).length, 0);
 }
 
+// Abre a cena escolhida no visualizador -- pra "consultar" rapidamente o
+// 360 de um ambiente da galeria sem precisar clicar na miniatura grande.
+function _irParaCena(destino) {
+  const imagem = imagens360[destino - 1];
+  if (!viewer || !imagem) return;
+  currentSceneIndex = destino - 1;
+  viewer.loadScene(imagem.id);
+}
+
 function _renderizarListaAmbientes() {
   const lista = document.getElementById("editor-lista-ambientes");
   if (!lista) return;
@@ -145,10 +155,12 @@ function _renderizarListaAmbientes() {
     numero.textContent = `#${destino}`;
 
     const miniatura = document.createElement("img");
-    miniatura.className = "editor-ambiente-miniatura";
+    miniatura.className = "editor-ambiente-miniatura editor-ambiente-miniatura--clicavel";
     miniatura.src = imagem.thumb;
     miniatura.alt = "";
     miniatura.loading = "lazy";
+    miniatura.title = "Clique para abrir esta cena no visualizador";
+    miniatura.addEventListener("click", () => _irParaCena(destino));
 
     const campo = document.createElement("input");
     campo.className = "editor-ambiente-input";
@@ -402,42 +414,130 @@ function _configurarCliqueHotspot() {
     _inicioCliqueHotspot = null;
     if (foiArrasto) return;
 
+    if (imagens360.length < 2) {
+      alert("É preciso ter pelo menos 2 cenas publicadas para criar um hotspot.");
+      return;
+    }
+
     const [pitchClicado, yawClicado] = viewer.mouseEventToCoords(ev);
     const pitch = Math.round(pitchClicado);
     const yaw = Math.round(yawClicado);
     const cenaAtualIndice = currentSceneIndex + 1;
 
-    const resposta = prompt(
-      `Esse ponto vai levar pra qual cena? (digite o número, de 1 a ${imagens360.length})`
-    );
-    if (resposta === null) return;
-
-    const destino = parseInt(resposta, 10);
-    if (!destino || destino < 1 || destino > imagens360.length) {
-      alert("Número de cena inválido.");
-      return;
-    }
-    if (destino === cenaAtualIndice) {
-      alert("Esse ponto já está nesta mesma cena -- escolha outra cena de destino.");
-      return;
-    }
-
-    const novoHotspot = {
-      id: `hs_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-      pitch,
-      yaw,
-      cssClass: "hotspot-moderno",
-      text: tituloDaCena(destino),
-      clickHandlerFunc: handlerTransicaoHotspot,
-      clickHandlerArgs: { destino, yaw, pitch }
-    };
-
-    // addHotSpot ja poe isso dentro de scenes[cena].hotSpots -- nao precisa
-    // guardar em outro lugar, e ja mostra o marcador na hora
-    viewer.addHotSpot(novoHotspot, imagens360[cenaAtualIndice - 1].id);
-
-    atualizarPainelEditor();
+    // em vez de pedir pra digitar o numero da cena, mostra as miniaturas da
+    // galeria pra escolher -- ja sugere em destaque a proxima na ordem feita
+    _abrirSeletorDestinoHotspot(cenaAtualIndice, pitch, yaw);
   });
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") _fecharSeletorDestinoHotspot();
+  });
+}
+
+// Qual seria a proxima cena "logica" a sugerir como destino, seguindo a
+// ordem da galeria a partir da cena atual (pula a propria cena atual).
+function _proximoNaOrdem(cenaAtual) {
+  const posicao = ordemGaleriaEditor.indexOf(cenaAtual);
+  if (posicao < 0) return null;
+
+  for (let passo = 1; passo < ordemGaleriaEditor.length; passo++) {
+    const candidato = ordemGaleriaEditor[(posicao + passo) % ordemGaleriaEditor.length];
+    if (candidato !== cenaAtual) return candidato;
+  }
+  return null;
+}
+
+function _elementoSeletorDestino() {
+  let el = document.getElementById("editor-seletor-destino");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "editor-seletor-destino";
+    el.className = "editor-seletor-destino";
+    document.getElementById("tour")?.appendChild(el);
+  }
+  return el;
+}
+
+// Abre o popover com as miniaturas da galeria pra escolher pra onde o
+// ponto clicado leva -- a sugestao (proxima cena na ordem feita) vem
+// marcada em destaque, mas qualquer cena pode ser escolhida.
+function _abrirSeletorDestinoHotspot(cenaAtualIndice, pitch, yaw) {
+  _dadosHotspotPendente = { cenaAtualIndice, pitch, yaw };
+
+  const popover = _elementoSeletorDestino();
+  popover.replaceChildren();
+
+  const titulo = document.createElement("strong");
+  titulo.textContent = "Esse ponto leva para:";
+  popover.appendChild(titulo);
+
+  const lista = document.createElement("div");
+  lista.className = "editor-seletor-destino-lista";
+
+  const sugerido = _proximoNaOrdem(cenaAtualIndice);
+
+  ordemGaleriaEditor
+    .filter((destino) => destino !== cenaAtualIndice)
+    .forEach((destino) => {
+      const imagem = imagens360[destino - 1];
+      if (!imagem) return;
+
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "editor-seletor-destino-item";
+      if (destino === sugerido) item.classList.add("editor-seletor-destino-item--sugerido");
+
+      const miniatura = document.createElement("img");
+      miniatura.src = imagem.thumb;
+      miniatura.alt = "";
+
+      const nome = document.createElement("span");
+      nome.textContent = imagem.titulo || tituloDaCena(destino);
+
+      item.append(miniatura, nome);
+      item.addEventListener("click", () => _confirmarDestinoHotspot(destino));
+      lista.appendChild(item);
+    });
+
+  popover.appendChild(lista);
+
+  const cancelar = document.createElement("button");
+  cancelar.type = "button";
+  cancelar.className = "editor-seletor-destino-cancelar";
+  cancelar.textContent = "Cancelar";
+  cancelar.addEventListener("click", _fecharSeletorDestinoHotspot);
+  popover.appendChild(cancelar);
+
+  popover.style.display = "flex";
+}
+
+function _fecharSeletorDestinoHotspot() {
+  const popover = document.getElementById("editor-seletor-destino");
+  if (popover) popover.style.display = "none";
+  _dadosHotspotPendente = null;
+}
+
+function _confirmarDestinoHotspot(destino) {
+  const dados = _dadosHotspotPendente;
+  _fecharSeletorDestinoHotspot();
+  if (!dados || !viewer) return;
+
+  const { cenaAtualIndice, pitch, yaw } = dados;
+  const novoHotspot = {
+    id: `hs_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    pitch,
+    yaw,
+    cssClass: "hotspot-moderno",
+    text: tituloDaCena(destino),
+    clickHandlerFunc: handlerTransicaoHotspot,
+    clickHandlerArgs: { destino, yaw, pitch }
+  };
+
+  // addHotSpot ja poe isso dentro de scenes[cena].hotSpots -- nao precisa
+  // guardar em outro lugar, e ja mostra o marcador na hora
+  viewer.addHotSpot(novoHotspot, imagens360[cenaAtualIndice - 1].id);
+
+  atualizarPainelEditor();
 }
 
 function _finalizarArrasteHotspot(ev) {
@@ -576,6 +676,41 @@ function copiarBlocoTitulos() {
 
   navigator.clipboard.writeText(bloco).then(() => {
     alert('Bloco copiado! Cole substituindo o "titulos: { ... }" no config.js deste cliente.');
+  }).catch(() => {
+    prompt("Copie manualmente o bloco abaixo:", bloco);
+  });
+}
+
+// ---------------------------------------------------------------------
+// COPIAR TUDO DE UMA VEZ -- junta posicoes + hotspots + titulos + ordem
+// da galeria num unico bloco de texto, pra colar de uma vez so na caixa
+// do editor visual da interface (em vez de copiar um bloco por vez).
+// A ordem da galeria vai sempre junto, mesmo que nao tenha mudado, pra
+// garantir que ela nunca fique "esquecida" fora do que foi enviado.
+// ---------------------------------------------------------------------
+function gerarBlocoTudo() {
+  const blocos = [];
+
+  if (Object.keys(posicoesCapturadas).length > 0) blocos.push(gerarBlocoConfig());
+
+  const temHotspots = imagens360.some((_, idx) => _hotspotsDaCena(idx + 1).length > 0);
+  if (temHotspots) blocos.push(gerarBlocoHotspots());
+
+  if (CONFIG.titulos && Object.keys(CONFIG.titulos).length > 0) blocos.push(gerarBlocoTitulos());
+
+  blocos.push(gerarBlocoOrdemGaleria());
+
+  return blocos.join("\n\n");
+}
+
+function copiarTudo() {
+  const bloco = gerarBlocoTudo();
+
+  navigator.clipboard.writeText(bloco).then(() => {
+    alert(
+      "Copiado tudo de uma vez (posições, hotspots, títulos e ordem da galeria)!\n" +
+      "Cole na caixa do editor visual da interface e clique em Aplicar."
+    );
   }).catch(() => {
     prompt("Copie manualmente o bloco abaixo:", bloco);
   });

@@ -36,12 +36,22 @@ function criarIndicadorCena() {
   atualizarIndicadorCena();
 }
 
+let _timeoutIndicadorCena = null;
+
 function atualizarIndicadorCena() {
   const indicador = document.getElementById("scene-indicator");
   if (!indicador) return;
 
   const titulo = imagens360[currentSceneIndex]?.titulo || "";
-  indicador.textContent = `${titulo} (${currentSceneIndex + 1}/${imagens360.length})`;
+  indicador.textContent = titulo;
+  indicador.classList.remove("scene-indicator--apagado");
+
+  // apaga suavemente apos alguns segundos, pra nao ficar poluindo a tela --
+  // volta a aparecer forte assim que o usuario troca de cena de novo
+  if (_timeoutIndicadorCena) clearTimeout(_timeoutIndicadorCena);
+  _timeoutIndicadorCena = window.setTimeout(() => {
+    indicador.classList.add("scene-indicator--apagado");
+  }, 3000);
 }
 
 function criarBotaoGaleria() {

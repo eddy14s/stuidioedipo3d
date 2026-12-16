@@ -750,6 +750,19 @@ body:not(.galeria-oculta) .pnlm-zoom-out {
   animation: pulsoBotaoAtivo 1.4s ease-in-out infinite;
 }
 
+#editor-panel button.editor-panel-btn-primario {
+  width: 100%;
+  background: #1b2329;
+  color: var(--cor-accent);
+  border: 1px solid var(--cor-accent);
+  font-size: 13.5px;
+}
+
+#editor-panel button.editor-panel-btn-primario:hover {
+  background: #262f37;
+  opacity: 1;
+}
+
 #editor-panel .editor-panel-dica {
   color: rgba(255, 255, 255, 0.6);
   font-size: 11px;
@@ -826,6 +839,18 @@ body:not(.galeria-oculta) .pnlm-zoom-out {
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
+#editor-panel .editor-ambiente-miniatura--clicavel {
+  cursor: pointer;
+  transition: outline-color 0.12s ease, transform 0.12s ease;
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+}
+
+#editor-panel .editor-ambiente-miniatura--clicavel:hover {
+  outline-color: var(--cor-accent);
+  transform: scale(1.04);
+}
+
 #editor-panel .editor-ordem-alca {
   width: 29px;
   height: 30px;
@@ -881,21 +906,37 @@ body.editor-hotspot-ativo .hotspot-moderno .editor-hotspot-mover {
   50% { filter: brightness(1.25); }
 }
 
-/* INDICADOR DE CENA */
+/* INDICADOR DE CENA -- nome do ambiente em destaque no topo, discreto */
 #scene-indicator {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
-  top: 20px;
+  top: 18px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2147483647;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  padding: 6px 16px;
-  border-radius: 20px;
+  background: rgba(233, 233, 233, 0.92);
+  color: #1b2329;
+  padding: 6px 18px;
+  border-radius: 999px;
   font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
   backdrop-filter: blur(6px);
   white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+#scene-indicator:empty {
+  display: none;
+}
+
+#scene-indicator.scene-indicator--apagado {
+  opacity: 0.32;
 }
 
 /* Reforço: garante que nossos controles fiquem sempre acima de QUALQUER
@@ -921,4 +962,96 @@ body.editor-hotspot-ativo .hotspot-moderno .editor-hotspot-mover {
 :-webkit-full-screen .marca-estudio--tour {
   z-index: 2147483647 !important;
   opacity: 0.6;
+}
+/* SELETOR DE DESTINO DO HOTSPOT -- aparece ao clicar pra criar um ponto;
+   mostra as cenas (com miniatura) em vez de pedir pra digitar um numero,
+   e marca em destaque a sugestao (proxima cena na ordem da galeria). */
+.editor-seletor-destino {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2147483647;
+  background: rgba(20, 24, 28, 0.96);
+  color: #fff;
+  padding: 16px 18px;
+  border-radius: 14px;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(70vh, 520px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.editor-seletor-destino > strong {
+  font-size: 14px;
+  text-align: center;
+}
+
+.editor-seletor-destino-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.editor-seletor-destino-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.25;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.editor-seletor-destino-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--cor-accent);
+}
+
+.editor-seletor-destino-item--sugerido {
+  border-color: var(--cor-accent);
+  box-shadow: 0 0 0 1px var(--cor-accent) inset;
+}
+
+.editor-seletor-destino-item--sugerido::before {
+  content: "sugestão";
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--cor-accent);
+  font-weight: 700;
+}
+
+.editor-seletor-destino-item img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.editor-seletor-destino-cancelar {
+  align-self: center;
+  background: #444;
+  color: #fff;
+  border: none;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.editor-seletor-destino-cancelar:hover {
+  opacity: 0.85;
 }

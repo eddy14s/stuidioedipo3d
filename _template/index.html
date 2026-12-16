@@ -78,6 +78,9 @@
     <div class="editor-panel-conteudo">
     <span id="editor-status">carregando...</span>
     <div class="editor-panel-botoes">
+      <button type="button" class="editor-panel-btn-primario" onclick="copiarTudo()">📋✨ Copiar tudo (posições + hotspots + títulos + ordem)</button>
+    </div>
+    <div class="editor-panel-botoes">
       <button type="button" onclick="salvarPosicaoAtual()">💾 Salvar posição desta cena</button>
       <button type="button" onclick="copiarBlocoConfig()">📋 Copiar posições</button>
     </div>
@@ -98,6 +101,9 @@
     </small>
     </div>
   </div>
+
+  <!-- 🎯 SELETOR DE DESTINO DO HOTSPOT (aparece ao clicar pra criar um ponto) -->
+  <div id="editor-seletor-destino" class="editor-seletor-destino" style="display:none;"></div>
 
 </div>
 
