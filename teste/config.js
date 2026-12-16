@@ -24,19 +24,29 @@ const CONFIG = {
   },
   // Ordem visual da galeria. Os números são IDs fixos das cenas/imagens;
   // reorganizar esta lista não altera arquivos, posições nem hotspots.
-  ordemGaleria: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  ordemGaleria: [1, 2, 3, 4],
 posicoes: {
-    1: { yaw: -64, pitch: 0 },
-    2: { yaw: -84, pitch: -8 },
-    3: { yaw: -123, pitch: -20 },
-    4: { yaw: 89, pitch: -3 },
-    5: { yaw: -11, pitch: -2 },
-    6: { yaw: -20, pitch: -13 },
-    7: { yaw: -31, pitch: -13 },
-    8: { yaw: 151, pitch: -10 },
-    9: { yaw: -123, pitch: -14 }
+    1: { yaw: 25, pitch: -1 },
+    2: { yaw: 138, pitch: -8 },
+    3: { yaw: 144, pitch: -33 },
+    4: { yaw: 67, pitch: -16 }
   },
-hotspots: {}
+hotspots: {
+    1: [
+      { destino: 2, yaw: 18, pitch: 0 }
+    ],
+    2: [
+      { destino: 1, yaw: -72, pitch: -20 },
+      { destino: 4, yaw: 132, pitch: -12 },
+      { destino: 3, yaw: -158, pitch: -11 }
+    ],
+    3: [
+      { destino: 2, yaw: 39, pitch: -12 }
+    ],
+    4: [
+      { destino: 2, yaw: -38, pitch: -7 }
+    ]
+  }
 };
 
 
